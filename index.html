@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Bracket</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .bracket {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            min-width: 150px;
+        }
+        .matchup {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            padding: 10px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        button {
+            padding: 8px;
+            margin: 2px 0;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.selected {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="bracket" id="bracket"></div>
+
+    <script>
+        const teams = [
+            'Duke', 'Kansas', 'North Carolina', 'Alabama',
+            'Gonzaga', 'Baylor', 'Arizona', 'Houston',
+            'Texas Tech', 'Auburn', 'LSU', 'Wisconsin',
+            'Illinois', 'Michigan', 'Virginia', 'Ohio State'
+        ];
+
+        let bracket = [];
+
+        function initBracket() {
+            bracket = [teams.map((team, i) => ({
+                team,
+                id: `r0-${i}`
+            }))];
+
+            // Generate remaining rounds
+            for (let r = 1; r < 4; r++) {
+                bracket[r] = [];
+                for (let i = 0; i < Math.pow(2, 4 - r); i++) {
+                    bracket[r].push({ team: null, id: `r${r}-${i}` });
+                }
+            }
+
+            render();
+        }
+
+        function selectTeam(roundIdx, matchIdx, team) {
+            if (roundIdx < bracket.length - 1) {
+                const nextMatchIdx = Math.floor(matchIdx / 2);
+                bracket[roundIdx + 1][nextMatchIdx].team = team;
+            }
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('bracket');
+            container.innerHTML = '';
+
+            bracket.forEach((round, roundIdx) => {
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round';
+
+                round.forEach((match, matchIdx) => {
+                    const matchDiv = document.createElement('div');
+                    matchDiv.className = 'matchup';
+                    matchDiv.innerHTML = `
+                        <strong>Match ${matchIdx + 1}</strong>
+                        <button 
+                            class="${match.team ? 'selected' : ''}"
+                            onclick="selectTeam(${roundIdx}, ${matchIdx}, '${match.team}')"
+                        >
+                            ${match.team || 'TBD'}
+                        </button>
+                    `;
+                    roundDiv.appendChild(matchDiv);
+                });
+
+                roundDiv.innerHTML = `<h3>Round ${roundIdx + 1}</h3>` + roundDiv.innerHTML;
+                container.appendChild(roundDiv);
+            });
+        }
+
+        initBracket();
+    </script>
+</body>
+</html>
+<h1>👋 Hello World!</h1>
+    
+  </body>
+  
+</html>
